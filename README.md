@@ -4,9 +4,7 @@ A pocket-sized arcade console powered by an ESP32. It runs Snake on an 8x8 LED m
 
 <img width="4032" height="3024" alt="ob" src="https://github.com/user-attachments/assets/14e4fd29-3b6c-466e-807a-b1c4a9afb4c7" />
 
-
-
-This project is being built for [Hack Club Half Life](https://halflife.hackclub.com/).
+Built for [Hack Club Half Life](https://halflife.hackclub.com/).
 
 ## Features
 
@@ -17,14 +15,20 @@ This project is being built for [Hack Club Half Life](https://halflife.hackclub.
 - English and Polish interface with a saved language preference
 - Menu and in-game music, sound effects, and an idle screensaver
 
-## Hardware
+## Hardware & PCB status
 
 - ESP32 development board
-- 8x8 LED matrix driven by two 74HC595 shift registers
+- 8x8 LED matrix driven by two 74HC595 shift registers (hand-soldered from a DIY kit)
 - SSD1306 128x64 I2C OLED display
-- Five push buttons on the PCB design; the current firmware uses three for game and menu controls.
-- Buzzer
-- Li-Po battery and power components
+- Five push buttons (`SW1–SW5`); current firmware uses three for game and menu controls
+- Buzzer driven through a BC547 NPN transistor with a 1 kOhm base resistor
+- Li-Po battery (3.7V 1400mAh), TP4056 USB-C charger module, slide switch, 5V step-up converter, and a Schottky diode on the step-up output feeding `VIN`
+
+**PCB status :** I’ve changed my plans regarding what I wrote in the logs. I haven't made the PCB. Right now the repo only has the schematic draft (`hardware/snek_pcb_kicad.kicad_sch` and `hardware/exports/snek_pcb_kicad.pdf`) because I first want to make it on a prototype board. Once the wired prototype is good, I plan to finish the `.kicad_pro` / `.kicad_pcb` layout.
+
+[Schematic (PDF)](hardware/exports/snek_pcb_kicad.pdf)
+
+<img width="1097" height="899" alt="image" src="https://github.com/user-attachments/assets/a210c179-9c99-4f4d-a6c8-8cbaebf9ea78" />
 
 ### Pin connections
 
@@ -42,30 +46,36 @@ This project is being built for [Hack Club Half Life](https://halflife.hackclub.
 | SW5 (Action) | GPIO 26 |
 | Buzzer control | GPIO 25 |
 
-The button pins use `INPUT_PULLUP` and are wired between GPIO and GND, so pressed is LOW. SW1 and SW2 are sampled only to track activity and wake the screensaver; they do not control a game or menu. Check the pinout for your specific ESP32 board before wiring it. The buzzer is driven through a BC547 NPN transistor with a 1 kOhm base resistor; GPIO HIGH turns the buzzer on. Make sure the display, matrix drivers, and ESP32 share GND.
+Button pins use `INPUT_PULLUP` to `GND` (LOW = pressed). `SW1` and `SW2` are sampled for activity/screensaver wake rather than gameplay. Check your exact ESP32 pinout before wiring, and keep `GND` common across the ESP32, displays, shift registers, and power stage.
 
-| Switch | GPIO | Planned function | Used by current firmware (yes/no) |
+| Switch | GPIO | Planned function | Used by current firmware |
 | --- | --- | --- | --- |
-| SW1 | GPIO 33 | not used yet, reserved for Up/Down | No |
-| SW2 | GPIO 27 | not used yet, reserved for Up/Down | No |
+| SW1 | GPIO 33 | Reserved (Up/Down) | No (activity/wake only) |
+| SW2 | GPIO 27 | Reserved (Up/Down) | No (activity/wake only) |
 | SW3 | GPIO 14 | Left | Yes |
 | SW4 | GPIO 13 | Right | Yes |
 | SW5 | GPIO 26 | Action | Yes |
 
-Here, "used" means used as a game or menu control; SW1 and SW2 are still sampled for activity/screensaver wake.
+## Bill of materials (BOM)
 
-The 8x8 LED matrix was hand-soldered by me from a DIY kit.
+Full machine-readable list is in [`BOM.csv`](BOM.csv) (totals reflect the submitted tier 1 BOM, including tax/shipping and already-owned parts):
 
-### Hardware 
-
-[Schematic (PDF)](hardware/exports/snek_pcb_kicad.pdf)
-
-<img width="1097" height="899" alt="image" src="https://github.com/user-attachments/assets/a210c179-9c99-4f4d-a6c8-8cbaebf9ea78" />
-
-
-Status: schematic draft v0.1 (power, charging, 5 buttons, buzzer, OLED, LED matrix), PCB layout not started.
-
-The power design uses a Li-Po battery, a TP4056 charger module, a slide switch, and a 5V step-up converter. A Schottky diode is on the step-up output, which powers the ESP32 VIN pin.
+| Part | QTY | Unit | Total | Vendor | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 3.7V 1400mAh Li-Po Battery | 1 | $6.50 | $6.50 | Botland | Main power source |
+| Li-Po Charger Module TP4056 USB-C | 1 | $1.42 | $1.42 | Botland | Charging & protection |
+| Slide Switch 2-position | 1 | $1.01 | $1.01 | Botland | Power ON/OFF |
+| Female Pin Headers | 1 | $2.55 | $2.55 | Botland | Sockets for modular prototyping |
+| 5V Step-Up Voltage Regulator | 1 | $1.34 | $1.34 | Botland | 3.7V -> 5V |
+| Tact switches | 1 | $2.53 | $2.53 | Botland | Pack entry matching BOM.csv |
+| Buzzer | 1 | $1.45 | $1.45 | Botland | Audio |
+| 1k ohm resistor | 1 | $0.98 | $0.98 | Botland | BC547 base limiter |
+| BC547 transistor | 1 | $1.50 | $1.50 | Botland | Buzzer driver |
+| 1N5819 diode | 1 | $3.00 | $3.00 | Botland | Backflow protection (kit entry) |
+| ESP32 | 1 | $0.01 | $0.01 | Botland | Already owned |
+| 0.96 inch OLED display | 1 | $0.01 | $0.01 | Botland | Already owned |
+| LED matrix | 1 | $0.01 | $0.01 | Amazon | Already owned |
+| Tax & shipping | - | - | $7.00 | - | Whole order |
 
 ## Controls
 
@@ -73,25 +83,25 @@ The power design uses a Li-Po battery, a TP4056 charger module, a slide switch, 
 | --- | --- | --- |
 | Left | Turn left | Pause |
 | Right | Turn right | Not used |
-| Action | Pause; press again to resume | Flap |
+| Action | Pause (hold ~1s to exit to menu) | Flap |
 
-While paused, hold Action for about one second to return to the menu. In menus, Left and Right move through the options and Action selects one. Change the interface language in Settings; the selection is saved between reboots.
-
-Up and Down are reserved for a future full-D-pad update; they do not currently control Snake, Flappy Bird, or the menus.
+In menus, Left/Right navigate and Action confirms. Language preference is stored across reboots.
 
 ## Build and upload
 
-1. Install the Arduino IDE and the ESP32 board support package by Espressif.
-2. Install the **Adafruit SSD1306** and **Adafruit GFX Library** libraries using the Arduino IDE Library Manager. `Wire` and `EEPROM` are provided by the ESP32 Arduino core.
-3. Open `firmware/esp32_snake/esp32_snake.ino`. Keep the other `.ino` files in the same folder; the Arduino IDE uses them as part of the sketch.
-4. Select your ESP32 board and port, then build and upload.
-
-The firmware uses the ESP32 Arduino core 3.x timer API. If compilation fails around `timerBegin`, `timerAttachInterrupt`, or `timerAlarm`, check that the installed ESP32 core is version 3.x.
+1. Install Arduino IDE with the Espressif ESP32 core (3.x timer API: `timerBegin`, `timerAttachInterrupt`, `timerAlarm`).
+2. Install **Adafruit SSD1306** and **Adafruit GFX Library**.
+3. Open `firmware/esp32_snake/esp32_snake.ino` with all sibling `.ino` files and `pins.h` intact.
+4. Pick your board and port, then flash.
 
 ## Repository layout
 
-- `firmware/esp32_snake/` - current ESP32 firmware
-- `legacy/arduino_snake/` - earlier Arduino firmware, kept for reference
-- `hardware/` - KiCad schematic/project files and `hardware/exports/` for schematic exports
+- `firmware/esp32_snake/` — current ESP32 firmware (`esp32_snake.ino`, `Flappy.ino`, `Game.ino`, `Input.ino`, `Matrix.ino`, `Music.ino`, `OLED.ino`, `pins.h`)
+- `hardware/` — `snek_pcb_kicad.kicad_sch`, `README.md`, and `exports/snek_pcb_kicad.pdf` (no finished PCB layout yet)
+- `legacy/arduino_snake/` — earlier Arduino reference firmware
+- `BOM.csv` — bill of materials
+- `JOURNAL.md` — build notes and progress log
 
 ## Project log
+
+Picked this back up after a long gap. The firmware is already there, the schematic v0.1 is in `hardware/`, and instead of making a PCB I'm going to build it on a prototype board first and tackle the PCB layout after that works. 
