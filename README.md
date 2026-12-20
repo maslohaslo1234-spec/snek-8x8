@@ -24,7 +24,7 @@ Built for [Hack Club Half Life](https://halflife.hackclub.com/).
 - Buzzer driven through a BC547 NPN transistor with a 1 kOhm base resistor
 - Li-Po battery (3.7V 1400mAh), TP4056 USB-C charger module, slide switch, 5V step-up converter, and a Schottky diode on the step-up output feeding `VIN`
 
-**PCB status :** I’ve changed my plans regarding what I wrote in the logs. I haven't made the PCB. Right now the repo only has the schematic draft (`hardware/snek_pcb_kicad.kicad_sch` and `hardware/exports/snek_pcb_kicad.pdf`) because I first want to make it on a prototype board. Once the wired prototype is good, I plan to finish the `.kicad_pro` / `.kicad_pcb` layout.
+**PCB and CAD status :** I’ve changed my plans regarding what I wrote in the logs. I haven't made the PCB and 3d models. Right now the repo only has the schematic draft (`hardware/snek_pcb_kicad.kicad_sch` and `hardware/exports/snek_pcb_kicad.pdf`) because I first want to make it on a prototype board. Once the wired prototype is good, I plan to finish the `.kicad_pro` / `.kicad_pcb` layout andd make a proper cad desing.
 
 [Schematic (PDF)](hardware/exports/snek_pcb_kicad.pdf)
 
